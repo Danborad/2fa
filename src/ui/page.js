@@ -1412,12 +1412,9 @@ function getHTMLBody(appearance = null) {
             <div class="settings-divider"></div>
             <div class="settings-section">
               <div class="settings-about-links">
-                <a class="btn btn-secondary btn-sm" href="${APP_LINKS.documentation}" target="_blank" rel="noopener noreferrer" data-i18n="pageDocumentation">使用文档</a>
-                <button type="button" class="btn btn-secondary btn-sm" onclick="openBrowserExtensionStore()" data-i18n="pageBrowserExtension">浏览器扩展</button>
-                <a class="btn btn-secondary btn-sm" href="${APP_LINKS.feedback}" target="_blank" rel="noopener noreferrer" data-i18n="pageFeedback">反馈问题</a>
                 <a class="btn btn-secondary btn-sm" href="${APP_LINKS.source}" target="_blank" rel="noopener noreferrer" data-i18n="aboutSourceCode">源代码</a>
               </div>
-              <p class="settings-desc settings-about-credit">Made with ❤️ by <a href="${APP_LINKS.author}" target="_blank" rel="noopener noreferrer">wuzf</a> · <span id="settingsAboutLicense" data-i18n="aboutLicense" data-i18n-params='{"license":"MIT"}'>开源许可：MIT</span></p>
+              <p class="settings-desc settings-about-credit">by <a href="${APP_LINKS.author}" target="_blank" rel="noopener noreferrer">Danborad</a> · <span id="settingsAboutLicense" data-i18n="aboutLicense" data-i18n-params='{"license":"MIT"}'>开源许可：MIT</span></p>
             </div>
           </div>
         </div>
@@ -1841,7 +1838,7 @@ function getHTMLBody(appearance = null) {
         <p id="extensionConnectionHint" class="extension-caption" data-i18n="pageExtensionConnectHint">安装并固定到工具栏后，在扩展设置中填入此地址，点击“连接 2FA”，按提示登录并授权。自动填充需在目标验证页面单独开启。</p>
       </div>
       <div class="extension-help-links">
-        <a href="https://github.com/wuzf/2fa/blob/main/docs/BROWSER_EXTENSION.md" target="_blank" rel="noopener noreferrer" data-i18n="pageUserGuide">使用指南</a>
+        <a href="${APP_LINKS.source}" target="_blank" rel="noopener noreferrer" data-i18n="pageUserGuide">使用指南</a>
       </div>
     </div>
   </div>
@@ -1850,28 +1847,15 @@ function getHTMLBody(appearance = null) {
   <footer class="page-footer" id="officialThemeFooter">
     <div class="footer-content">
       <div class="footer-links">
-        <a href="https://github.com/wuzf/2fa/blob/main/README.md" target="_blank" rel="noopener noreferrer" class="footer-link" data-i18n="pageDocumentation">
-          使用文档
-        </a>
-        <span class="footer-separator">•</span>
-        <button id="browserExtensionTrigger" type="button" class="footer-link footer-button" aria-controls="browserExtensionModal" onclick="openBrowserExtensionStore()" data-i18n="pageBrowserExtension">浏览器扩展</button>
-        <span class="footer-separator">•</span>
-        <a href="https://github.com/wuzf/2fa/issues" target="_blank" rel="noopener noreferrer" class="footer-link" data-i18n="pageFeedback">
-          反馈问题
-        </a>
-        <span class="footer-separator">•</span>
-        <a href="https://github.com/wuzf/2fa" target="_blank" rel="noopener noreferrer" class="footer-link">
+        <a href="${APP_LINKS.source}" target="_blank" rel="noopener noreferrer" class="footer-link">
           <svg class="github-icon" viewBox="0 0 16 16" width="16" height="16" fill="currentColor">
             <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path>
           </svg>
           GitHub
         </a>
-      </div>
-      <div class="footer-info">
-        Made with ❤️ by <a href="https://github.com/wuzf" target="_blank" rel="noopener noreferrer" class="footer-link">wuzf</a>
         <span class="footer-separator">•</span>
         <span class="footer-version">v${APP_VERSION}</span>
-        <a id="footerUpdateBadge" class="footer-update-badge" href="https://github.com/wuzf/2fa" target="_blank" rel="noopener noreferrer" style="display: none;"></a>
+        <a id="footerUpdateBadge" class="footer-update-badge" href="${APP_LINKS.releases}" target="_blank" rel="noopener noreferrer" style="display: none;"></a>
       </div>
     </div>
   </footer>

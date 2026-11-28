@@ -5,7 +5,7 @@
 
 import { APP_VERSION } from '../../utils/version.js';
 
-const GITHUB_REPO = 'wuzf/2fa';
+const GITHUB_REPO = 'Danborad/2fa';
 // 检查结果缓存 24 小时，避免频繁请求 GitHub API（匿名限额 60 次/小时/IP）
 const CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000;
 
@@ -15,7 +15,7 @@ export const APP_LINKS = Object.freeze({
 	feedback: `https://github.com/${GITHUB_REPO}/issues`,
 	source: `https://github.com/${GITHUB_REPO}`,
 	releases: `https://github.com/${GITHUB_REPO}/releases/latest`,
-	author: 'https://github.com/wuzf',
+	author: 'https://github.com/Danborad',
 	themes: `https://github.com/${GITHUB_REPO}/blob/main/docs/THEMES.md`,
 });
 
@@ -38,7 +38,7 @@ export function getVersionCheckCode() {
         version: window.APP_VERSION,
         latestVersion: availableVersion ? availableVersion.replace(/^v/i, '') : null,
         upToDate: latestVersionKnown && !availableVersion,
-        author: 'wuzf',
+        author: 'Danborad',
         license: 'MIT',
         links: { ...APP_LINKS }
       };
