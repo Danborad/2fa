@@ -216,14 +216,9 @@ export function getAuthCode() {
       setLoginPasswordVisibility(tokenInput.type === 'password');
     }
 
-    // 检测是否处于无法保存 Secure Cookie 的不安全上下文（HTTP 且非本机地址）
-    // 登录 Cookie 带有 Secure 属性，HTTP 访问时浏览器会拒绝保存，导致反复要求登录
+    // 自托管模式下后端 COOKIE_SECURE=auto 已适配 HTTP，不再弹出局域网 HTTP 警告
     function isInsecureCookieContext() {
-      if (typeof window.isSecureContext === 'boolean') {
-        return !window.isSecureContext;
-      }
-      const localHosts = ['localhost', '127.0.0.1', '[::1]'];
-      return location.protocol === 'http:' && !localHosts.includes(location.hostname);
+      return false;
     }
 
     // 显示登录模态框

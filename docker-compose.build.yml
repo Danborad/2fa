@@ -1,0 +1,23 @@
+services:
+  2fa:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: 2fa
+    restart: unless-stopped
+    mem_limit: 512m
+    ports:
+      - "${PORT:-8787}:8787"
+    volumes:
+      - ./data:/data
+    environment:
+      PORT: "8787"
+      HOST: "0.0.0.0"
+      DATA_DIR: "/data"
+      ENVIRONMENT: "production"
+      COOKIE_SECURE: "${COOKIE_SECURE:-auto}"
+      ENCRYPTION_KEY: "${ENCRYPTION_KEY:-}"
+      LOG_LEVEL: "${LOG_LEVEL:-INFO}"
+      BACKUP_CRON_ENABLED: "${BACKUP_CRON_ENABLED:-true}"
+      BACKUP_CRON_UTC_HOUR: "${BACKUP_CRON_UTC_HOUR:-16}"
+      TZ: "${TZ:-Asia/Shanghai}"

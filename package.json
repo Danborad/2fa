@@ -14,6 +14,8 @@
     "start": "node scripts/dev.js",
     "build": "node scripts/build-release.js",
     "build:minify": "node scripts/build-release.js --minify",
+    "build:server": "node scripts/build-server.js",
+    "start:server": "node --no-warnings server/index.js",
     "build:extension": "node scripts/build-extension.js",
     "icons:extension": "node scripts/generate-extension-icons.js",
     "package:extension": "node scripts/package-extensions.js",

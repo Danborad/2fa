@@ -187,6 +187,7 @@ export function getThemeRuntimeCode() {
       restoreSortPreference();
       restoreGroupSortPreference();
       restoreViewModePreference();
+      restoreCardDensityPreference();
       initializeTrustedClock();
       getThemeRuntime();
       if (document.getElementById('secretsList')) getOfficialAccountView();

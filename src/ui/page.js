@@ -142,9 +142,14 @@ function getHTMLStart(safeMode = false) {
         const lang = normalizePageLanguage(savedLanguage) ||
           [navigator.language || navigator.userLanguage, ...(navigator.languages || [])].map(normalizePageLanguage).find(Boolean) || 'en';
         document.documentElement.setAttribute('lang', lang);
+
+        const savedDensity = localStorage.getItem('2fa-card-density');
+        const cardDensity = ['comfortable', 'compact', 'dense'].includes(savedDensity) ? savedDensity : 'compact';
+        document.documentElement.setAttribute('data-card-density', cardDensity);
       } catch (e) {
         // Fallback to light theme if localStorage access fails
         document.documentElement.setAttribute('data-theme', 'light');
+        document.documentElement.setAttribute('data-card-density', 'compact');
       }
     })();
   </script>
@@ -245,6 +250,15 @@ function getHTMLBody(appearance = null) {
                   <div class="view-mode-segmented" role="group" aria-labelledby="viewModeLabel">
                     <button type="button" class="view-mode-option active" data-view-mode="grouped" aria-pressed="true" data-i18n="viewModeGrouped" onclick="selectViewMode('grouped')">智能聚合</button>
                     <button type="button" class="view-mode-option" data-view-mode="flat" aria-pressed="false" data-i18n="viewModeFlat" onclick="selectViewMode('flat')">全部平铺</button>
+                  </div>
+                </div>
+                <div class="sort-menu-divider"></div>
+                <div class="sort-menu-section">
+                  <div class="sort-menu-label" id="cardDensityLabel" data-i18n="cardDensityLabel">卡片密度</div>
+                  <div class="view-mode-segmented view-mode-segmented-3" role="group" aria-labelledby="cardDensityLabel">
+                    <button type="button" class="card-density-option" data-card-density="comfortable" aria-pressed="false" data-i18n="cardDensityComfortable" onclick="selectCardDensity('comfortable')">标准</button>
+                    <button type="button" class="card-density-option active" data-card-density="compact" aria-pressed="true" data-i18n="cardDensityCompact" onclick="selectCardDensity('compact')">紧凑</button>
+                    <button type="button" class="card-density-option" data-card-density="dense" aria-pressed="false" data-i18n="cardDensityDense" onclick="selectCardDensity('dense')">极简</button>
                   </div>
                 </div>
                 <div class="sort-menu-divider"></div>

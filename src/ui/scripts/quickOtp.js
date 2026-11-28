@@ -122,6 +122,10 @@ export function getQuickOtpScript({ isHOTP, period, remainingTime, validUntil, f
       setCode(nextEl, nextValue, valid || handoff ? upcoming : '', standaloneT('otpCopyNext'), valid && !!upcoming);
       progress.style.transform = 'scaleX(' + Math.min(1, remaining / duration) + ')';
       progress.setAttribute('aria-valuenow', String(Math.round(Math.min(1, remaining / duration) * 100)));
+      const remainingSeconds = remaining / 1000;
+      const dangerThreshold = Math.min(5, Math.ceil(period * 0.2));
+      const warningThreshold = Math.min(10, Math.ceil(period * 0.35));
+      progress.dataset.state = remainingSeconds <= dangerThreshold ? 'danger' : remainingSeconds <= warningThreshold ? 'warning' : 'ok';
       countdown.textContent = valid ? standaloneT('otpCountdown', { seconds: Math.ceil(remaining / 1000) }) : standaloneT(handoff ? 'otpSwitching' : 'otpUpdating');
       if ((!current || !upcoming || !following || (failed && !valid)) && !document.hidden && !inFlight && now >= retryAt) void refreshCodes();
     }

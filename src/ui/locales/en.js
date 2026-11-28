@@ -42,6 +42,10 @@ export const en = {
 	viewModeLabel: 'View Mode',
 	viewModeGrouped: 'Smart Grouping',
 	viewModeFlat: 'Flat List',
+	cardDensityLabel: 'Card Density',
+	cardDensityComfortable: 'Standard',
+	cardDensityCompact: 'Compact',
+	cardDensityDense: 'Ultra',
 	defaultViewModeTitle: 'Default View Mode',
 	defaultViewModeRemember: 'Remember Last Selection',
 	defaultViewModeDesc:

@@ -325,19 +325,54 @@ async function verifyJWT(token, secret, env = null) {
 }
 
 /**
+ * 判断当前请求是否应为认证 Cookie 添加 Secure 属性。
+ * - 默认（未配置 COOKIE_SECURE）保持 true，兼容现有 Cloudflare 部署与单测
+ * - COOKIE_SECURE=true / false 强制指定
+ * - COOKIE_SECURE=auto 按请求协议或 X-Forwarded-Proto 自动判定
+ * @param {Request} request - HTTP 请求对象
+ * @param {Object} env - 环境变量对象
+ * @returns {boolean} 是否添加 Secure 属性
+ */
+export function shouldUseSecureCookie(request, env) {
+	const mode = env?.COOKIE_SECURE;
+	if (mode === 'true') {
+		return true;
+	}
+	if (mode === 'false') {
+		return false;
+	}
+	if (mode === 'auto') {
+		const forwardedProto = request?.headers?.get('X-Forwarded-Proto')?.split(',')[0]?.trim().toLowerCase();
+		if (forwardedProto) {
+			return forwardedProto === 'https';
+		}
+		if (request?.url) {
+			try {
+				return new URL(request.url).protocol === 'https:';
+			} catch {
+				return false;
+			}
+		}
+		return false;
+	}
+	return true;
+}
+
+/**
  * 创建 Set-Cookie header 值
  * @param {string} token - JWT token
  * @param {number} maxAge - Cookie 最大有效期（秒）
+ * @param {boolean} [isSecure=true] - 是否添加 Secure 属性
  * @returns {string} Set-Cookie header 值
  */
-function createSetCookieHeader(token, maxAge) {
+function createSetCookieHeader(token, maxAge, isSecure = true) {
 	const cookieAttributes = [
 		`${COOKIE_NAME}=${token}`,
 		`Max-Age=${maxAge}`,
 		'Path=/',
 		'HttpOnly', // 防止 XSS 攻击访问 Cookie
 		'SameSite=Strict', // 防止 CSRF 攻击
-		'Secure', // 仅在 HTTPS 下传输
+		...(isSecure ? ['Secure'] : []), // 仅在 HTTPS 下传输
 	];
 
 	return cookieAttributes.join('; ');
@@ -345,9 +380,10 @@ function createSetCookieHeader(token, maxAge) {
 
 /**
  * 创建清除认证 Cookie 的 Set-Cookie header 值
+ * @param {boolean} [isSecure=true] - 是否添加 Secure 属性
  * @returns {string} Set-Cookie header 值
  */
-function createClearCookieHeader() {
+function createClearCookieHeader(isSecure = true) {
 	const cookieAttributes = [
 		`${COOKIE_NAME}=`,
 		'Max-Age=0',
@@ -355,7 +391,7 @@ function createClearCookieHeader() {
 		'Path=/',
 		'HttpOnly',
 		'SameSite=Strict',
-		'Secure',
+		...(isSecure ? ['Secure'] : []),
 	];
 
 	return cookieAttributes.join('; ');
@@ -661,7 +697,7 @@ export async function handleFirstTimeSetup(request, env) {
 					...securityHeaders,
 					'Content-Type': 'application/json',
 					...getLanguageHeaders(request),
-					'Set-Cookie': createSetCookieHeader(jwtToken, jwtExpiryDays * 24 * 60 * 60),
+					'Set-Cookie': createSetCookieHeader(jwtToken, jwtExpiryDays * 24 * 60 * 60, shouldUseSecureCookie(request, env)),
 					'X-RateLimit-Limit': rateLimitInfo.limit.toString(),
 					'X-RateLimit-Remaining': rateLimitInfo.remaining.toString(),
 					'X-RateLimit-Reset': rateLimitInfo.resetAt.toString(),
@@ -787,7 +823,7 @@ export async function handleLogin(request, env) {
 					...securityHeaders,
 					'Content-Type': 'application/json',
 					...getLanguageHeaders(request),
-					'Set-Cookie': createSetCookieHeader(jwtToken, jwtExpiryDays * 24 * 60 * 60),
+					'Set-Cookie': createSetCookieHeader(jwtToken, jwtExpiryDays * 24 * 60 * 60, shouldUseSecureCookie(request, env)),
 					'X-RateLimit-Limit': rateLimitInfo.limit.toString(),
 					'X-RateLimit-Remaining': rateLimitInfo.remaining.toString(),
 					'X-RateLimit-Reset': rateLimitInfo.resetAt.toString(),
@@ -902,7 +938,7 @@ export async function handleRefreshToken(request, env) {
 					'Content-Type': 'application/json',
 					...getLanguageHeaders(request),
 					// 🍪 设置新的 HttpOnly Cookie
-					'Set-Cookie': createSetCookieHeader(newToken, jwtExpiryDays * 24 * 60 * 60),
+					'Set-Cookie': createSetCookieHeader(newToken, jwtExpiryDays * 24 * 60 * 60, shouldUseSecureCookie(request, env)),
 				},
 			},
 		);
@@ -969,7 +1005,7 @@ export async function handleLogout(request, env) {
 				'Content-Type': 'application/json',
 				...getLanguageHeaders(request),
 				'Cache-Control': 'no-store',
-				'Set-Cookie': createClearCookieHeader(),
+				'Set-Cookie': createClearCookieHeader(shouldUseSecureCookie(request, env)),
 			},
 		},
 	);

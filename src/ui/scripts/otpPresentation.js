@@ -677,13 +677,31 @@ export function getOTPPresentationCode() {
       updateCountdown(secretId);
     }
 
+    function getProgressUrgencyState(remainingSeconds, period) {
+      const safePeriod = period > 0 ? period : 30;
+      const dangerThreshold = Math.min(5, Math.ceil(safePeriod * 0.2));
+      const warningThreshold = Math.min(10, Math.ceil(safePeriod * 0.35));
+      if (remainingSeconds <= dangerThreshold) return 'danger';
+      if (remainingSeconds <= warningThreshold) return 'warning';
+      return 'ok';
+    }
+
     function updateCountdown(secretId) {
       if (typeof document === 'undefined' || document.hidden) return;
       const secret = getOTPAccountPort().getRecord(secretId);
       if (!secret || String(secret.type || 'TOTP').toUpperCase() === 'HOTP') return;
       const timeStep = secret.period || 30;
       const element = document.getElementById('progress-' + secretId);
-      if (element) element.style.width = (otpCalculator.getRemainingTime(timeStep) / timeStep * 100) + '%';
+      if (element) {
+        const remaining = otpCalculator.getRemainingTime(timeStep);
+        element.style.width = (remaining / timeStep * 100) + '%';
+        const state = getProgressUrgencyState(remaining, timeStep);
+        if (element.dataset) {
+          element.dataset.state = state;
+        } else if (typeof element.setAttribute === 'function') {
+          element.setAttribute('data-state', state);
+        }
+      }
     }
 
     function disposeOTPPresentation() {

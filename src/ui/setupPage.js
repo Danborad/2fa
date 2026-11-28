@@ -153,14 +153,16 @@ export async function createSetupPage(request, appearance = null) {
             placeholder="请再次输入密码"
             autocomplete="new-password"
             required
+            oninput="checkPasswordStrength()"
           >
           <button type="button" class="toggle-password" id="toggleConfirmPasswordBtn" onclick="togglePasswordVisibility('confirmPassword')" title="显示密码" aria-label="显示密码" aria-controls="confirmPassword" aria-pressed="false">
             ${dialogIcon('eye')}
           </button>
         </div>
+        <div id="confirmFeedback" class="confirm-feedback" role="alert"></div>
       </div>
 
-      <button type="submit" class="submit-button" id="submitButton">
+      <button type="submit" class="submit-button" id="submitButton" disabled>
         完成设置
       </button>
     </form>
@@ -171,6 +173,7 @@ export async function createSetupPage(request, appearance = null) {
     let currentLang = ${JSON.stringify(initialLanguage)};
     let setupLanguagePreference = 'auto';
     let setupErrorMessage = '';
+    let isSubmitting = false;
     const setupMessages = ${JSON.stringify(translatedSetupMessages).replace(/</g, '\\u003c')};
     const setupMessagePatterns = ${JSON.stringify(setupMessagePatterns).replace(/</g, '\\u003c')}.map(entry => ({ ...entry, regex: new RegExp(entry.pattern) }));
     const normalizeSetupLanguage = ${normalizeLanguage.toString()};
@@ -247,7 +250,7 @@ export async function createSetupPage(request, appearance = null) {
 
       const submitBtn = document.getElementById('submitButton');
       if (submitBtn) {
-        if (!submitBtn.disabled) submitBtn.textContent = t('setupSubmitBtn');
+        if (!isSubmitting) submitBtn.textContent = t('setupSubmitBtn');
         else submitBtn.innerHTML = '<span class="loading-spinner"></span>' + t('setupSubmitting');
       }
       for (const id of ['errorMessage', 'successMessage']) {
@@ -261,6 +264,7 @@ export async function createSetupPage(request, appearance = null) {
 
       updatePasswordButtonLabels('password', document.getElementById('togglePasswordBtn'));
       updatePasswordButtonLabels('confirmPassword', document.getElementById('toggleConfirmPasswordBtn'));
+      if (typeof checkPasswordStrength === 'function') checkPasswordStrength();
     }
 
     function updatePasswordButtonLabels(inputId, btn) {
@@ -322,19 +326,7 @@ export async function createSetupPage(request, appearance = null) {
       });
     })();
 
-    // 检测不安全上下文：HTTP 下浏览器无法保存 Secure Cookie，登录状态无法保持
-    (function() {
-      let insecure;
-      if (typeof window.isSecureContext === 'boolean') {
-        insecure = !window.isSecureContext;
-      } else {
-        const localHosts = ['localhost', '127.0.0.1', '[::1]'];
-        insecure = location.protocol === 'http:' && !localHosts.includes(location.hostname);
-      }
-      if (insecure) {
-        document.getElementById('insecureWarning').style.display = 'block';
-      }
-    })();
+    // 自托管模式下后端 COOKIE_SECURE=auto 已自动适配 HTTP，保留占位不弹出拦截提示
 
     // 切换密码可见性
     function togglePasswordVisibility(inputId) {
@@ -348,33 +340,60 @@ export async function createSetupPage(request, appearance = null) {
       buttonAria(button, visible, label);
     }
 
-    // 检查密码强度
+    // 检查密码强度、实时要求高亮与提交按钮状态
     function checkPasswordStrength() {
       const password = document.getElementById('password').value;
+      const confirmPassword = document.getElementById('confirmPassword').value;
       const strengthBar = document.getElementById('passwordStrengthBar');
+      const submitButton = document.getElementById('submitButton');
+      const confirmFeedback = document.getElementById('confirmFeedback');
+      const errorDiv = document.getElementById('errorMessage');
 
-      let strength = 0;
+      if (errorDiv && errorDiv.style.display === 'block') {
+        errorDiv.style.display = 'none';
+      }
 
-      // 检查长度
-      if (password.length >= 8) strength++;
-      if (password.length >= 12) strength++;
+      const checks = [
+        ['reqMinLength', password.length >= 8],
+        ['reqUppercase', /[A-Z]/.test(password)],
+        ['reqLowercase', /[a-z]/.test(password)],
+        ['reqNumber', /[0-9]/.test(password)],
+        ['reqSpecial', /[^A-Za-z0-9]/.test(password)],
+      ];
 
-      // 检查复杂性
-      if (/[a-z]/.test(password)) strength++;
-      if (/[A-Z]/.test(password)) strength++;
-      if (/[0-9]/.test(password)) strength++;
-      if (/[^A-Za-z0-9]/.test(password)) strength++;
+      let metCount = 0;
+      for (const [id, met] of checks) {
+        if (met) metCount++;
+        const item = document.getElementById(id);
+        if (item) item.classList.toggle('met', met);
+      }
 
-      // 更新进度条
+      const allRequirementsMet = metCount === checks.length;
+      const isMatch = confirmPassword.length > 0 && password === confirmPassword;
+
       strengthBar.className = 'password-strength-bar';
-      if (strength <= 2) {
-        strengthBar.classList.add('strength-weak');
-      } else if (strength <= 4) {
-        strengthBar.classList.add('strength-medium');
-      } else {
-        strengthBar.classList.add('strength-strong');
+      if (password.length > 0) {
+        if (allRequirementsMet) {
+          strengthBar.classList.add('strength-strong');
+        } else if (metCount >= 3) {
+          strengthBar.classList.add('strength-medium');
+        } else {
+          strengthBar.classList.add('strength-weak');
+        }
+      }
+
+      if (confirmFeedback) {
+        const showMismatch = confirmPassword.length > 0 && password !== confirmPassword;
+        confirmFeedback.textContent = showMismatch ? t('setupErrMismatch') : '';
+        confirmFeedback.classList.toggle('show', showMismatch);
+      }
+
+      if (submitButton && !isSubmitting) {
+        submitButton.disabled = !(allRequirementsMet && isMatch);
       }
     }
+
+    checkPasswordStrength();
 
     // 显示错误消息
     function showError(message) {
@@ -437,6 +456,7 @@ export async function createSetupPage(request, appearance = null) {
       }
 
       // 禁用按钮，显示加载状态
+      isSubmitting = true;
       submitButton.disabled = true;
       submitButton.innerHTML = '<span class="loading-spinner"></span>' + t('setupSubmitting');
 
@@ -464,15 +484,17 @@ export async function createSetupPage(request, appearance = null) {
             window.location.href = '/';
           }, 2000);
         } else {
+          isSubmitting = false;
           showError(data.message || t('setupErrFailed'));
-          submitButton.disabled = false;
           submitButton.textContent = t('setupSubmitBtn');
+          checkPasswordStrength();
         }
       } catch (error) {
+        isSubmitting = false;
         console.error('设置失败:', error);
         showError(t('setupErrNetwork'));
-        submitButton.disabled = false;
         submitButton.textContent = t('setupSubmitBtn');
+        checkPasswordStrength();
       }
     }
   </script>

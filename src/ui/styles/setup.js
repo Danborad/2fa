@@ -1,5 +1,3 @@
-import { PROGRESS_HEIGHT } from './progress.js';
-
 /** Fluent 2 presentation for the standalone first-time setup form. */
 export function getSetupStyles() {
 	return `
@@ -17,6 +15,10 @@ export function getSetupStyles() {
       --setup-warning: #8a3707;
       --setup-success: #107c10;
       --setup-success-bg: #f1faf1;
+      --setup-strength-track: #e5e7eb;
+      --setup-strength-weak: #dc2626;
+      --setup-strength-medium: #f59e0b;
+      --setup-strength-strong: #16a34a;
       --setup-shadow: 0 2px 4px #0000000a, 0 0 2px #0000000a;
       color-scheme: light;
     }
@@ -34,6 +36,10 @@ export function getSetupStyles() {
       --setup-warning: #f5b894;
       --setup-success: #9ad29a;
       --setup-success-bg: #233323;
+      --setup-strength-track: #3f3f46;
+      --setup-strength-weak: #f87171;
+      --setup-strength-medium: #fbbf24;
+      --setup-strength-strong: #4ade80;
       --setup-shadow: 0 2px 4px #00000020;
       color-scheme: dark;
     }
@@ -123,14 +129,34 @@ export function getSetupStyles() {
     }
     .toggle-password:hover { background: var(--setup-hover); color: var(--setup-text); }
     .password-requirements { margin-top: 8px; font-size: 12px; line-height: 18px; color: var(--setup-muted); }
-    .password-requirements strong { font-weight: 600; }
-    .password-requirements ul { padding-left: 18px; margin-top: 4px; }
-    .password-requirements li { padding: 2px 0; }
-    .password-strength { margin-top: 8px; height: ${PROGRESS_HEIGHT}; background: var(--setup-line); border-radius: 0; overflow: hidden; }
-    .password-strength-bar { height: 100%; width: 0; border-radius: inherit; transition: width .16s ease; }
-    .strength-weak { background: var(--setup-danger); width: 33%; }
-    .strength-medium { background: var(--setup-warning); width: 66%; }
-    .strength-strong { background: var(--setup-success); width: 100%; }
+    .password-requirements strong { font-weight: 600; color: var(--setup-text); }
+    .password-requirements ul { list-style: none; padding-left: 0; margin-top: 6px; display: grid; gap: 4px; }
+    .password-requirements li { display: flex; align-items: center; gap: 8px; padding: 2px 0; color: var(--setup-muted); transition: color .16s ease; }
+    .password-requirements li::before {
+      content: '';
+      width: 14px;
+      height: 14px;
+      flex: 0 0 14px;
+      border-radius: 50%;
+      border: 1.5px solid var(--setup-stroke);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1;
+      transition: background-color .16s ease, border-color .16s ease, color .16s ease;
+    }
+    .password-requirements li.met { color: var(--setup-strength-strong); font-weight: 500; }
+    .password-requirements li.met::before { content: '✓'; background: var(--setup-strength-strong); border-color: var(--setup-strength-strong); color: #ffffff; }
+    [data-theme="dark"] .password-requirements li.met::before { color: #0f172a; }
+    .confirm-feedback { margin-top: 6px; font-size: 12px; line-height: 18px; min-height: 18px; color: var(--setup-danger); display: none; }
+    .confirm-feedback.show { display: block; }
+    .password-strength { margin-top: 10px; height: 8px; background: var(--setup-strength-track); border-radius: 999px; overflow: hidden; }
+    .password-strength-bar { height: 100%; width: 0; border-radius: inherit; transition: width .2s ease, background-color .2s ease; }
+    .strength-weak { background: var(--setup-strength-weak); width: 33%; }
+    .strength-medium { background: var(--setup-strength-medium); width: 66%; }
+    .strength-strong { background: var(--setup-strength-strong); width: 100%; }
     .submit-button { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 36px; padding: 6px 16px; border: 1px solid #0f6cbd; border-radius: 4px; background: #0f6cbd; color: #ffffff; font: inherit; font-weight: 600; cursor: pointer; }
     .submit-button:hover { background: #115ea3; border-color: #115ea3; }
     .submit-button:disabled { background: var(--setup-hover); border-color: var(--setup-line); color: var(--setup-muted); cursor: not-allowed; }
@@ -145,7 +171,7 @@ export function getSetupStyles() {
       .submit-button { min-height: 44px; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .password-strength-bar { transition: none; }
+      .password-strength-bar, .password-requirements li, .password-requirements li::before { transition: none; }
       .loading-spinner { animation: none; }
     }
   `;

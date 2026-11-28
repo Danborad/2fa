@@ -184,3 +184,6 @@ CLAUDE.md
 # Local review notes
 /docs/reviews/
 /docs/reports/
+
+# Self-hosted runtime data
+/data/

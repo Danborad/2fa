@@ -99,8 +99,8 @@ export function getWorkspaceStyles() {
     .fluent-app :is(.sort-menu, .card-menu-dropdown, .action-submenu) { border: 1px solid var(--workspace-line); border-radius: 6px; background: var(--workspace-surface); box-shadow: var(--workspace-menu-shadow); backdrop-filter: none; }
     .fluent-app .sort-menu-label { font-size: 12px; font-weight: 400; line-height: 18px; padding: 8px; }
     .fluent-app .view-mode-segmented { border-radius: 4px; background: var(--workspace-bg); }
-    .fluent-app :is(.view-mode-option, .group-sort-option) { font-size: 14px; }
-    .fluent-app :is(.view-mode-option.active, .group-sort-option.active, .sort-option.active) { color: var(--workspace-brand); background: var(--workspace-selected); box-shadow: none; }
+    .fluent-app :is(.view-mode-option, .group-sort-option, .card-density-option) { font-size: 14px; }
+    .fluent-app :is(.view-mode-option.active, .group-sort-option.active, .card-density-option.active, .sort-option.active) { color: var(--workspace-brand); background: var(--workspace-selected); box-shadow: none; }
     .fluent-app .sort-option.active::before { color: var(--workspace-brand); }
     .fluent-app :is(.sort-option, .menu-item) { font: inherit; border-radius: 4px; }
     .fluent-app .service-group-title { font-size: 14px; font-weight: 600; color: var(--workspace-text); }
@@ -143,8 +143,13 @@ export function getWorkspaceStyles() {
     .fluent-app .otp-next-container:hover { background: var(--otp-next-bg-hover); }
     .fluent-app .otp-next-label { display: none; }
     .fluent-app .otp-next-code { font-family: 'Segoe UI Variable Text','Segoe UI',sans-serif; font-size: 14px; font-variant-numeric: tabular-nums; font-weight: 500; line-height: 20px; letter-spacing: .5px; }
-    .fluent-app .progress-top { left: 16px; right: 16px; top: -1px; border-radius: 0; }
-    .fluent-app .progress-top-fill { background: var(--progress-fill); }
+    .fluent-app .progress-top { left: 14px; right: 14px; top: 0; height: var(--progress-height, 4px); background: var(--progress-bg, var(--workspace-line)); border-radius: 0 0 4px 4px; overflow: hidden; }
+    .fluent-app .progress-top-fill { background-color: #16a34a; border-radius: inherit; }
+    .fluent-app .progress-top-fill[data-state="warning"] { background-color: #f59e0b; }
+    .fluent-app .progress-top-fill[data-state="danger"] { background-color: #dc2626; }
+    [data-theme="dark"] .fluent-app .progress-top-fill { background-color: #22c55e; }
+    [data-theme="dark"] .fluent-app .progress-top-fill[data-state="warning"] { background-color: #fbbf24; }
+    [data-theme="dark"] .fluent-app .progress-top-fill[data-state="danger"] { background-color: #ef4444; }
     .fluent-app .main-action-button { --action-btn-shadow: 0 2px 8px #00000026; background: #8e44ad; border: 1px solid #8e44ad; border-radius: 50%; color: #fff; box-shadow: var(--action-btn-shadow); transition: background .12s ease, transform .16s ease; }
     .fluent-app .main-action-button:hover { background: #7d3c98; border-color: #7d3c98; box-shadow: 0 2px 8px #00000026; transform: none; }
     .fluent-app .main-action-button.active, .fluent-app .main-action-button.active:hover { transform: none; background: #7d3c98; border-color: #7d3c98; }
@@ -188,6 +193,56 @@ export function getWorkspaceStyles() {
     }
     @media (prefers-reduced-motion: reduce) {
       .fluent-app .secret-card, .fluent-app .main-action-button, .fluent-app .main-action-button .dialog-icon { transition: none; }
+    }
+    :root[data-card-density="compact"] .fluent-app .secrets-list,
+    :root[data-card-density="compact"] .fluent-app .service-group-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+    :root[data-card-density="compact"] .fluent-app .service-group + .service-group { margin-top: 18px; }
+    :root[data-card-density="compact"] .fluent-app .service-group-header { margin-bottom: 8px; }
+    :root[data-card-density="compact"] .fluent-app .secret-card { --2fa-card-padding: 13px 14px 12px; padding: 13px 14px 12px; border-radius: 12px; }
+    :root[data-card-density="compact"] .fluent-app .card-header { height: auto; min-height: 36px; margin-bottom: 6px; gap: 8px; }
+    :root[data-card-density="compact"] .fluent-app .secret-info { gap: 8px; }
+    :root[data-card-density="compact"] .fluent-app .service-icon { --2fa-icon-size: 22px; width: 30px; height: 30px; border-radius: 8px; font-size: 12px; }
+    :root[data-card-density="compact"] .fluent-app .service-icon img { width: 22px; height: 22px; border-radius: 5px; }
+    :root[data-card-density="compact"] .fluent-app .secret-text h3 { font-size: 13px; line-height: 18px; margin-bottom: 1px; }
+    :root[data-card-density="compact"] .fluent-app .secret-text p { font-size: 11.5px; line-height: 15px; }
+    :root[data-card-density="compact"] .fluent-app .card-menu,
+    :root[data-card-density="compact"] .fluent-app .card-menu-trigger { width: 28px; height: 28px; min-width: 28px; min-height: 28px; }
+    :root[data-card-density="compact"] .fluent-app .menu-dots { font-size: 20px; }
+    :root[data-card-density="compact"] .fluent-app .otp-preview { padding: 2px 0 4px; }
+    :root[data-card-density="compact"] .fluent-app .otp-main { gap: 8px; }
+    :root[data-card-density="compact"] .fluent-app .otp-code { font-size: 24px; line-height: 30px; letter-spacing: 1px; }
+    :root[data-card-density="compact"] .fluent-app .otp-next-container { min-width: 52px; padding: 2px 4px; }
+    :root[data-card-density="compact"] .fluent-app .otp-next-code { font-size: 12px; line-height: 16px; }
+    :root[data-card-density="compact"] .fluent-app .progress-top { left: 10px; right: 10px; top: 0; height: 4px; }
+    :root[data-card-density="dense"] .fluent-app .secrets-list,
+    :root[data-card-density="dense"] .fluent-app .service-group-grid { grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 8px; }
+    :root[data-card-density="dense"] .fluent-app .service-group + .service-group { margin-top: 14px; }
+    :root[data-card-density="dense"] .fluent-app .service-group-header { margin-bottom: 6px; }
+    :root[data-card-density="dense"] .fluent-app .secret-card { --2fa-card-padding: 10px 11px 9px; padding: 10px 11px 9px; border-radius: 10px; }
+    :root[data-card-density="dense"] .fluent-app .card-header { height: auto; min-height: 28px; margin-bottom: 4px; gap: 6px; }
+    :root[data-card-density="dense"] .fluent-app .secret-info { gap: 7px; }
+    :root[data-card-density="dense"] .fluent-app .service-icon { --2fa-icon-size: 18px; width: 24px; height: 24px; border-radius: 6px; font-size: 11px; }
+    :root[data-card-density="dense"] .fluent-app .service-icon img { width: 18px; height: 18px; border-radius: 4px; }
+    :root[data-card-density="dense"] .fluent-app .secret-text h3 { font-size: 12.5px; line-height: 16px; margin-bottom: 0; }
+    :root[data-card-density="dense"] .fluent-app .secret-text p { font-size: 11px; line-height: 14px; }
+    :root[data-card-density="dense"] .fluent-app .card-menu,
+    :root[data-card-density="dense"] .fluent-app .card-menu-trigger { width: 24px; height: 24px; min-width: 24px; min-height: 24px; }
+    :root[data-card-density="dense"] .fluent-app .menu-dots { font-size: 18px; }
+    :root[data-card-density="dense"] .fluent-app .otp-preview { padding: 2px 0 2px; }
+    :root[data-card-density="dense"] .fluent-app .otp-main { gap: 6px; }
+    :root[data-card-density="dense"] .fluent-app .otp-code { font-size: 20px; line-height: 26px; letter-spacing: .6px; }
+    :root[data-card-density="dense"] .fluent-app .otp-next-container { min-width: 44px; padding: 1px 3px; }
+    :root[data-card-density="dense"] .fluent-app .otp-next-code { font-size: 11px; line-height: 14px; }
+    :root[data-card-density="dense"] .fluent-app .progress-top { left: 8px; right: 8px; top: 0; height: 3.5px; }
+    @media (max-width: 768px) {
+      :root[data-card-density="compact"] .fluent-app .secrets-list,
+      :root[data-card-density="compact"] .fluent-app .service-group-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; }
+      :root[data-card-density="compact"] .fluent-app .secret-card { --2fa-card-padding: 10px 12px; padding: 10px 12px; }
+      :root[data-card-density="compact"] .fluent-app .otp-code { font-size: 22px; line-height: 28px; }
+      :root[data-card-density="dense"] .fluent-app .secrets-list,
+      :root[data-card-density="dense"] .fluent-app .service-group-grid { grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 6px; }
+      :root[data-card-density="dense"] .fluent-app .secret-card { --2fa-card-padding: 8px 10px; padding: 8px 10px; }
+      :root[data-card-density="dense"] .fluent-app .otp-code { font-size: 18px; line-height: 24px; }
     }
   `.replace(/\.fluent-app(?=\s+(?:[.#:]|\[|[a-zA-Z*>+~]))/g, ':where(.fluent-app)');
 }

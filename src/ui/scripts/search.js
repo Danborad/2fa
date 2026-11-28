@@ -23,7 +23,9 @@ export function getSearchCode() {
     let currentViewMode = 'grouped';
     let defaultViewMode = 'remember';
     let currentGroupSortType = 'name-asc';
+    let currentCardDensity = 'compact';
     const VALID_VIEW_MODES = ['grouped', 'flat'];
+    const VALID_CARD_DENSITIES = ['comfortable', 'compact', 'dense'];
     const VALID_GROUP_SORT_TYPES = ['name-asc', 'name-desc'];
     const VALID_SORT_TYPES = ['oldest-first', 'newest-first', 'name-asc', 'name-desc', 'account-asc', 'account-desc'];
     const VALID_GROUPED_ITEM_SORT_TYPES = ['oldest-first', 'newest-first', 'account-asc', 'account-desc'];
@@ -275,6 +277,51 @@ export function getSearchCode() {
       await renderFilteredSecrets();
     }
 
+    function normalizeCardDensity(value) {
+      return VALID_CARD_DENSITIES.includes(value) ? value : 'compact';
+    }
+
+    function markActiveCardDensity(value) {
+      document.querySelectorAll('.card-density-option').forEach(option => {
+        const match = option.dataset.cardDensity === value;
+        option.classList.toggle('active', match);
+        option.setAttribute('aria-pressed', match ? 'true' : 'false');
+      });
+    }
+
+    function applyCardDensity(value) {
+      currentCardDensity = normalizeCardDensity(value);
+      if (typeof document !== 'undefined' && document.documentElement) {
+        document.documentElement.setAttribute('data-card-density', currentCardDensity);
+      }
+      markActiveCardDensity(currentCardDensity);
+    }
+
+    function saveCardDensityPreference(value) {
+      try {
+        localStorage.setItem('2fa-card-density', value);
+      } catch (e) {
+        console.warn('⚠️ 保存卡片密度失败:', e);
+      }
+    }
+
+    function restoreCardDensityPreference() {
+      let savedDensity = 'compact';
+      try {
+        savedDensity = normalizeCardDensity(localStorage.getItem('2fa-card-density'));
+      } catch (e) {
+        console.warn('⚠️ 恢复卡片密度失败:', e);
+      }
+      applyCardDensity(savedDensity);
+    }
+
+    function selectCardDensity(value) {
+      const normalized = normalizeCardDensity(value);
+      applyCardDensity(normalized);
+      saveCardDensityPreference(normalized);
+      scheduleSortMenuPlacementUpdate();
+    }
+
     // 从 localStorage 恢复排序选择
     function restoreSortPreference() {
       let legacySort = null;
@@ -347,6 +394,11 @@ export function getSearchCode() {
       if (typeof window !== 'undefined') {
         window.addEventListener('resize', scheduleSortMenuPlacementUpdate);
         window.addEventListener('scroll', scheduleSortMenuPlacementUpdate, { passive: true });
+        window.addEventListener('storage', (event) => {
+          if (event.key === '2fa-card-density') {
+            applyCardDensity(event.newValue);
+          }
+        });
         if (window.visualViewport) {
           window.visualViewport.addEventListener('resize', scheduleSortMenuPlacementUpdate);
           window.visualViewport.addEventListener('scroll', scheduleSortMenuPlacementUpdate);

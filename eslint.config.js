@@ -111,7 +111,7 @@ export default [
 		},
 	},
 	{
-		files: ['scripts/**/*.js'],
+		files: ['scripts/**/*.js', 'server/**/*.js'],
 		languageOptions: {
 			globals: {
 				process: 'readonly',

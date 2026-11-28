@@ -82,11 +82,26 @@ describe('service identity resolution', () => {
 		expect(api.resolveServiceDomain('https://google.com.evil.example/signin')).toBeNull();
 	});
 
-	it('rejects bare email addresses without brand fallback', () => {
-		expect(api.resolveServiceDomain('alice@gmail.com')).toBeNull();
+	it('groups known email providers into their service families while rejecting unknown domains', () => {
+		expect(api.resolveServiceDomain('alice@gmail.com')).toBe('gmail.com');
+		expect(api.resolveServiceIdentity('alice@gmail.com').key).toBe('domain:google.com');
+		expect(api.resolveServiceIdentity('bob@hotmail.com').key).toBe('domain:microsoft.com');
+		expect(api.resolveServiceIdentity('carol@outlook.com').key).toBe('domain:microsoft.com');
+		expect(api.resolveServiceIdentity('dave@hotmail.com备注').key).toBe('domain:microsoft.com');
+		expect(api.resolveServiceIdentity('eva@qq.com').key).toBe('domain:qq.com');
+
 		expect(api.resolveServiceDomain('Gmail@example.com')).toBeNull();
 		expect(api.resolveServiceDomain('Gmail@example.com:invalid')).toBeNull();
-		expect(api.resolveServiceIdentity('alice@gmail.com').key).toBe('name:alice gmail com');
+		expect(api.resolveServiceDomain('alice@gmail.com.evil.com')).toBeNull();
+		expect(api.resolveServiceIdentity('Gmail@example.com').key).toBe('name:gmail example com');
+	});
+
+	it('recognizes digit and CJK suffixes in service labels', () => {
+		expect(api.resolveServiceIdentity('aws194').key).toBe('domain:amazon.com');
+		expect(api.resolveServiceIdentity('gpt2').key).toBe('domain:openai.com');
+		expect(api.resolveServiceIdentity('grok3测试').key).toBe('domain:x.ai');
+		expect(api.resolveServiceDomain('甲骨文')).toBe('oracle.com');
+		expect(api.resolveServiceIdentity('甲骨文云').key).toBe('domain:oracle.com');
 	});
 
 	it.each([

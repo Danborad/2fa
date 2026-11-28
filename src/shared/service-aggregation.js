@@ -27,6 +27,36 @@ export function createServiceAggregation({
 	const UNNAMED_SERVICE_IDENTITY = Object.freeze({ key: UNNAMED_SERVICE_GROUP_KEY, domain: null, originalName: '', normalizedName: '' });
 	const MAX_SERVICE_IDENTITY_CACHE_SIZE = 4096;
 	const MAX_SERVICE_FAMILY_DOMAIN_CACHE_SIZE = 4096;
+	const KNOWN_EMAIL_DOMAINS = new Set([
+		'gmail.com',
+		'googlemail.com',
+		'outlook.com',
+		'hotmail.com',
+		'live.com',
+		'msn.com',
+		'icloud.com',
+		'me.com',
+		'mac.com',
+		'qq.com',
+		'foxmail.com',
+		'163.com',
+		'126.com',
+		'yeah.net',
+		'proton.me',
+		'protonmail.com',
+		'yahoo.com',
+		'yahoo.co.jp',
+		'yandex.ru',
+		'yandex.com',
+		'mail.ru',
+		'fastmail.com',
+		'aol.com',
+		'tutanota.com',
+		'zoho.com',
+		'hey.com',
+		'sina.com.cn',
+		'sohu.com',
+	]);
 
 	const {
 		normalizeServiceExactName,
@@ -34,6 +64,7 @@ export function createServiceAggregation({
 		getFuzzyServicePrefixWordCount,
 		buildServiceLookupIndexes,
 		parseServiceAddress,
+		extractKnownEmailDomain,
 		resolveKnownHostname,
 		isSafeDottedServiceLabel,
 		resolveServiceDomain,
@@ -62,7 +93,11 @@ export function createServiceAggregation({
 				.normalize('NFKC')
 				.replace(/[+]/g, ' plus ')
 				.replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
-				.replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+				.replace(/([a-z])([A-Z])/g, '$1 $2')
+				.replace(/([A-Za-z])([0-9])/g, '$1 $2')
+				.replace(/([0-9])([A-Za-z])/g, '$1 $2')
+				.replace(/([A-Za-z0-9])([\u4e00-\u9fff])/g, '$1 $2')
+				.replace(/([\u4e00-\u9fff])([A-Za-z0-9])/g, '$1 $2')
 				.toLowerCase()
 				.trim()
 				.split(/[^\p{L}\p{N}]+/u)
@@ -210,6 +245,28 @@ export function createServiceAggregation({
 			return { hostname: validHostname.test(hostname) ? hostname : null, rejected: false };
 		},
 
+		extractKnownEmailDomain(serviceName) {
+			const candidate = String(serviceName || '')
+				.normalize('NFKC')
+				.trim();
+			if (
+				!candidate ||
+				candidate.includes('://') ||
+				candidate.startsWith('//') ||
+				candidate.includes('/') ||
+				candidate.includes('\\') ||
+				candidate.includes(':')
+			) {
+				return null;
+			}
+			const match = candidate.match(/^[^\s@:/\\]+@([a-z0-9.-]+)(?=$|[^a-z0-9.-])/i);
+			if (!match) {
+				return null;
+			}
+			const emailDomain = match[1].toLowerCase().replace(/\.$/, '');
+			return KNOWN_EMAIL_DOMAINS.has(emailDomain) ? emailDomain : null;
+		},
+
 		resolveKnownHostname(hostname) {
 			const parentDomain = findConfiguredParentDomain(hostname);
 			const isKnown = SERVICE_DOMAIN_SET.has(hostname) || parentDomain !== hostname || SERVICE_LOOKUP_INDEXES.familyDomains.has(hostname);
@@ -245,11 +302,12 @@ export function createServiceAggregation({
 				return null;
 			}
 
-			// Reject URL userinfo (including bare emails) before name normalization or
-			// fuzzy matching. An @ in the URL path/query does not contain userinfo.
+			// Reject URL userinfo (including unknown-domain emails) before name normalization or
+			// fuzzy matching, while allowing known consumer email providers (e.g. user@gmail.com)
+			// to group into their corresponding service family.
 			const { hostname, rejected } = parseServiceAddress(serviceName);
 			if (rejected) {
-				return null;
+				return extractKnownEmailDomain(serviceName);
 			}
 
 			if (Object.prototype.hasOwnProperty.call(SERVICE_LOGOS, normalizedName)) {

@@ -296,8 +296,13 @@ export function getBaseStyles() {
       background: var(--bg-secondary);
     }
 
+    .view-mode-segmented-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
     .view-mode-option,
-    .group-sort-option {
+    .group-sort-option,
+    .card-density-option {
       min-width: 0;
       min-height: 36px;
       padding: 7px 8px;
@@ -312,13 +317,15 @@ export function getBaseStyles() {
     }
 
     .view-mode-option:hover,
-    .group-sort-option:hover {
+    .group-sort-option:hover,
+    .card-density-option:hover {
       background: var(--bg-hover);
       color: var(--text-primary);
     }
 
     .view-mode-option.active,
-    .group-sort-option.active {
+    .group-sort-option.active,
+    .card-density-option.active {
       background: var(--card-bg);
       color: var(--text-primary);
       font-weight: 600;
@@ -327,6 +334,7 @@ export function getBaseStyles() {
 
     .view-mode-option:focus-visible,
     .group-sort-option:focus-visible,
+    .card-density-option:focus-visible,
     .sort-option:focus-visible {
       outline: 2px solid var(--border-focus);
       outline-offset: 1px;

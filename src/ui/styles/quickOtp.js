@@ -1,4 +1,4 @@
-import { PROGRESS_GRADIENT, PROGRESS_HEIGHT } from './progress.js';
+import { PROGRESS_HEIGHT } from './progress.js';
 
 /** Shared Fluent layout for the public OTP form and code page. */
 export function getQuickOtpStyles() {
@@ -26,8 +26,13 @@ export function getQuickOtpStyles() {
     .next-token-value { font-size: 22px; font-weight: 500; line-height: 28px; font-variant-numeric: tabular-nums; letter-spacing: 1px; white-space: nowrap; }
     .copied-message { min-height: 18px; margin: 20px 0 0; color: var(--page-muted); font-size: 12px; line-height: 18px; }
     .copied-message.error { color: var(--page-danger); }
-    .progress-container { position: absolute; top: -1px; left: 16px; right: 16px; height: ${PROGRESS_HEIGHT}; overflow: hidden; }
-    .progress-bar { height: 100%; width: 100%; background: ${PROGRESS_GRADIENT}; transform-origin: left; transition: transform .25s linear; }
+    .progress-container { position: absolute; top: 0; left: 16px; right: 16px; height: ${PROGRESS_HEIGHT}; background: rgba(0, 0, 0, 0.08); border-radius: 0 0 4px 4px; overflow: hidden; }
+    .progress-bar { height: 100%; width: 100%; background-color: #16a34a; transform-origin: left; transition: transform .25s linear, background-color .3s ease; }
+    .progress-bar[data-state="warning"] { background-color: #f59e0b; }
+    .progress-bar[data-state="danger"] { background-color: #dc2626; }
+    [data-theme="dark"] .progress-bar { background-color: #22c55e; }
+    [data-theme="dark"] .progress-bar[data-state="warning"] { background-color: #fbbf24; }
+    [data-theme="dark"] .progress-bar[data-state="danger"] { background-color: #ef4444; }
     .otp-footer { display: flex; justify-content: space-between; gap: 16px; padding: 18px 4px 0; font-size: 12px; }
     .otp-footer .page-link { color: var(--page-muted); text-decoration: none; }
     .otp-footer .page-link:hover { color: var(--page-brand); text-decoration: underline; }

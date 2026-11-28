@@ -580,7 +580,17 @@ export function getOfficialAccountViewCode() {
           renderCommitted: id => otpPresentation.renderCommitted(id, getOtpEngine().readCommitted(id)),
           renderProgress: accounts => {
             const now = getCorrectedNowMs() / 1000;
-            accounts.forEach(account => { const element = document.getElementById('progress-' + account.ref.id); if (element && account.type !== 'HOTP') element.style.width = ((account.period - now % account.period) / account.period * 100) + '%'; });
+            accounts.forEach(account => {
+              const element = document.getElementById('progress-' + account.ref.id);
+              if (!element || account.type === 'HOTP') return;
+              const remaining = account.period - (now % account.period);
+              element.style.width = (remaining / account.period * 100) + '%';
+              const dangerThreshold = Math.min(5, Math.ceil(account.period * 0.2));
+              const warningThreshold = Math.min(10, Math.ceil(account.period * 0.35));
+              const state = remaining <= dangerThreshold ? 'danger' : remaining <= warningThreshold ? 'warning' : 'ok';
+              if (element.dataset) element.dataset.state = state;
+              else if (typeof element.setAttribute === 'function') element.setAttribute('data-state', state);
+            });
           },
           updateControls: selection => { if (typeof updateOfficialViewControls === 'function') updateOfficialViewControls(selection); if (typeof syncAppearanceView === 'function') syncAppearanceView(selection); },
           feedback: (id, slot) => slot === 'next' ? showNextOTPCopyFeedback(id) : showOTPCopyFeedback(id),
