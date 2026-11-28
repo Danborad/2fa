@@ -245,14 +245,14 @@ async function expectProjectCountdown(card) {
 		};
 	});
 	expect(style).toEqual({
-		height: '1px',
+		height: '4px',
 		left: '16px',
 		right: '16px',
 		cornerLeft: '16px',
 		cornerRight: '16px',
-		background: 'linear-gradient(90deg, rgb(76, 175, 80), rgb(33, 150, 243))',
+		background: 'none',
 		transitionProperty: 'width, background-color',
-		transitionDuration: '1s, 0.5s',
+		transitionDuration: '1s, 0.3s',
 		transitionTimingFunction: 'linear, ease',
 		visibleText: '',
 	});
